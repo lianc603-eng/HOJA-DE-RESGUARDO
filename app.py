@@ -5,8 +5,8 @@ from docx import Document
 from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 import io
 
 st.set_page_config(page_title="Generador de Hojas de Resguardo - DDUyMA", page_icon="📝", layout="wide")
@@ -136,7 +136,6 @@ if opcion_bienes == "Subir Reporte Excel / CSV":
         st.write("Vista previa de bienes cargados:")
         st.dataframe(df_bienes, use_container_width=True)
 else:
-    # Tabla interactiva editable
     df_init = pd.DataFrame([
         {"Tipo de bien": "COMPUTADORA DE ESCRITORIO", "Marca y modelo": "HP PRODESK 400", "Número de serie": "MXL123456", "Número de inventario": "DDU-001-2026", "Accesorios / Observaciones": "INCLUYE TECLADO Y MOUSE"}
     ])
@@ -148,12 +147,10 @@ if st.button("🚀 Generar Hoja de Resguardo", type="primary"):
     if df_bienes.empty:
         st.error("Por favor agrega al menos un bien para generar el resguardo.")
     else:
-        # Texto generado para copiar y pegar
         texto_resguardo = f"""En la ciudad de San Francisco de Campeche, Campeche, a {dia_str} de {mes_str} de 2026. Por medio del presente, se hace constar que el(la) C. {nombre_sel}, con número de empleado: {num_empleado}, en su carácter de servidor público adscrito a la Dirección de Desarrollo Urbano y Medio Ambiente, recibe para el desempeño de sus funciones el siguiente bien:
 
 Descripción del bien:
 """
-        # Mapeo de columnas dinámico
         bienes_lista = []
         for i, row in df_bienes.iterrows():
             item_num = i + 1
@@ -174,7 +171,7 @@ Descripción del bien:
             
             texto_resguardo += f"\n{item_num}. Tipo: {tipo} | Marca/Mod: {marca} | Serie: {serie} | Inv: {inv} | Obs: {obs}"
 
-        texto_declaraciones = """
+        texto_declaraciones = f"""
 
 DECLARACIONES Y RESPONSABILIDADES
 El servidor público manifiesta:
@@ -190,9 +187,9 @@ Cambio de adscripción, y/o, Separación del cargo, y/o, Sustitución del equipo
 Que cualquier incumplimiento a lo anterior podrá dar lugar a las responsabilidades administrativas, civiles o legales que correspondan.
 
 ENTREGA Y RECEPCIÓN
-Con la firma del presente, el servidor público acepta las condiciones establishedas y asume la responsabilidad del bien y de la información institucional contenida en el mismo.
+Con la firma del presente, el servidor público acepta las condiciones establecidas y asume la responsabilidad del bien y de la información institucional contenida en el mismo.
 
-RECIBE: C. """ + nombre_sel + " (" + cargo_input + @")
+RECIBE: C. {nombre_sel} ({cargo_input})
 ENTREGA: LIC. ROSENDO SANCHEZ PREVE (DIRECTOR DE DESARROLLO URBANO Y MEDIO AMBIENTE)
 Vo. Bo.: LIC. ROSENDO SANCHEZ PREVE (DIRECTOR DE DESARROLLO URBANO Y MEDIO AMBIENTE)
 
@@ -200,7 +197,7 @@ Nota: El presente documento no otorga derecho de propiedad sobre el bien ni sobr
 """
         texto_completo_final = texto_resguardo + texto_declaraciones
 
-        # Crear documento Word (.docx) formateado
+        # Crear documento Word (.docx)
         doc = Document()
         
         # Párrafo Inicial
@@ -287,10 +284,9 @@ Nota: El presente documento no otorga derecho de propiedad sobre el bien ni sobr
         r_ent.font.size = Pt(9)
 
         # Tabla de Firmas
-        table_signatures = doc.add_table(rows=2, cols=2)
+        table_signatures = doc.add_table(rows=1, cols=2)
         table_signatures.alignment = WD_TABLE_ALIGNMENT.CENTER
         
-        # Fila 1: RECIBE y ENTREGA
         cell_rec = table_signatures.rows[0].cells[0]
         cell_ent = table_signatures.rows[0].cells[1]
         
